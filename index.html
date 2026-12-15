@@ -74,12 +74,24 @@ function render(){
  $('#feed').innerHTML=list.length?list.map(([x,i])=>card(x,i)).join(''):'<p class="empty">Ничего не найдено. Попробуйте другое слово.</p>';
  $('#info').textContent=all.length?`Материалов: ${list.length}`:'';
 }
+async function mt(text,lang){
+ if(!text)return'';
+ const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,450))+'&langpair='+encodeURIComponent(lang)+'|ru');
+ const j=await r.json(),t=j.responseData&&j.responseData.translatedText;
+ if(!t||Number(j.responseStatus)!==200||/MYMEMORY WARNING|INVALID/i.test(t))throw new Error('mt');
+ return t;
+}
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('button[data-a]');if(!b)return;
  const c=b.closest('.card'),x=all[c.dataset.i],a=b.dataset.a;
- if(a==='tr'){const ru=c.dataset.ru==='1';c.dataset.ru=ru?0:1;
+ if(a==='tr'){const ru=c.dataset.ru==='1';
+  if(!ru&&!x.title_ru){b.disabled=true;b.textContent='Перевожу…';
+   try{const s=await mt(x.summary_orig,x.lang);const t=await mt(x.title_orig,x.lang);x.summary_ru=s;x.title_ru=t}
+   catch(_){b.textContent='Перевод сейчас недоступен, попробуйте позже';b.disabled=false;return}
+   b.disabled=false}
+  c.dataset.ru=ru?0:1;
   c.querySelector('h2 a').textContent=ru?x.title_orig:x.title_ru;
-  c.querySelector('p').textContent=ru?x.summary_orig:x.summary_ru;
+  c.querySelector('p').textContent=(ru?x.summary_orig:x.summary_ru)||'';
   b.textContent=ru?'Перевести на русский':'Показать оригинал';}
  if(a==='cp'){try{await navigator.clipboard.writeText(x.url);b.textContent='Скопировано ✓'}catch(_){prompt('Скопируйте ссылку:',x.url)}setTimeout(()=>b.textContent='Копировать ссылку',2000)}
  if(a==='sh'){try{await navigator.share({title:x.title_ru,url:x.url})}catch(_){}}

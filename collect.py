@@ -1,7 +1,6 @@
 import os, re, json, time, html, datetime, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
-from deep_translator import GoogleTranslator
 
 DATA = "data/news.json"
 UA = {"User-Agent": "Mozilla/5.0 (pku-news bot)"}
@@ -113,34 +112,24 @@ for c in cands:
         seen.add(c["url"]); new.append(c)
 new = new[:40]
 
-tr = GoogleTranslator(source="auto", target="ru")
-def ru(t):
-    if not t:
-        return ""
-    try:
-        time.sleep(0.3)
-        return tr.translate(t[:4500]) or t
-    except Exception as ex:
-        print("translate error:", ex)
-        return t
-
 now = datetime.datetime.utcnow().isoformat(timespec="seconds")
 added = []
 for c in new:
     f = c["lang"] != "ru"
     added.append({"title_orig": c["title"], "summary_orig": c["summary"],
-                  "title_ru": ru(c["title"]) if f else c["title"],
-                  "summary_ru": ru(c["summary"]) if f else c["summary"],
+                  "title_ru": "" if f else c["title"],
+                  "summary_ru": "" if f else c["summary"],
                   "lang": c["lang"], "source": c["source"], "url": c["url"],
                   "date": c["date"], "topic": c["topic"], "added": now})
 print("new items:", len(added))
 items = sorted(added + items, key=lambda x: x.get("date") or x["added"][:10], reverse=True)[:300]
+os.makedirs("data", exist_ok=True)
 json.dump(items, open(DATA, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 tok, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT")
 if tok and chat:
     for x in added[:5]:
-        text = f"{x['title_ru']}\n\n{x['summary_ru']}\n\nИсточник: {x['source']}\n{x['url']}".replace("\n\n\n", "\n\n")
+        text = f"{(x['title_ru'] or x['title_orig'])}\n\n{(x['summary_ru'] or x['summary_orig'])}\n\nИсточник: {x['source']}\n{x['url']}".replace("\n\n\n", "\n\n")
         try:
             urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage",
                                    urllib.parse.urlencode({"chat_id": chat, "text": text}).encode(), timeout=20)
