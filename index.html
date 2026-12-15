@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ФКУ: новости о лечении</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Свежие новости, исследования и открытия о лечении фенилкетонурии (ФКУ) из русских и зарубежных источников.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff4d6;--card:#fffdf7;--ink:#33262b;--muted:#6f5d62;--cherry:#b83a5e;--cherry-ink:#fff;--spruce:#2f5d50;--line:#ecd9a8;--soft:#f8e3b4}
+@media(prefers-color-scheme:dark){:root{--bg:#2a1f24;--card:#35282e;--ink:#f7ecee;--muted:#c3adb3;--cherry:#f07a9b;--cherry-ink:#2a1019;--spruce:#8fcdb9;--line:#4d3a42;--soft:#46333b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px 40px}
+header{padding:38px 0 14px}
+h1{font:700 clamp(30px,7vw,46px)/1.1 Fraunces,Georgia,serif;margin:0 0 10px;color:var(--cherry)}
+header p{margin:0;color:var(--muted);max-width:52ch}
+input{width:100%;margin:18px 0 6px;padding:13px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--cherry);outline-offset:2px}
+.info{color:var(--muted);font-size:14px;margin:0 0 8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px;margin:14px 0}
+.meta{font-size:14px;color:var(--spruce);font-weight:700}
+.lang{display:inline-block;margin-left:8px;padding:0 8px;border-radius:8px;background:var(--soft);color:var(--ink)}
+h2{font:600 21px/1.3 Fraunces,Georgia,serif;margin:6px 0}
+h2 a{color:var(--ink);text-decoration:none}h2 a:hover{color:var(--cherry);text-decoration:underline}
+.card p{margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.share{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.row.share span{font-size:14px;color:var(--muted)}
+button,.b{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer;text-decoration:none}
+button.main{background:var(--cherry);border-color:var(--cherry);color:var(--cherry-ink)}
+.b:hover,button:hover{border-color:var(--cherry)}
+.empty{text-align:center;color:var(--muted);padding:34px 8px}
+.card p:empty{display:none}
+footer{margin-top:28px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Что нового в лечении ФКУ</h1>
+<p>Исследования, препараты и открытия из русских и зарубежных источников. Обновляется три раза в день.</p>
+</header>
+<input id="q" type="search" placeholder="Искать: диета, сапроптерин, генная терапия…" aria-label="Поиск">
+<p class="info" id="info"></p>
+<main id="feed"></main>
+<footer>Материалы собираются автоматически, а переводы делает машинный переводчик и могут содержать неточности: проверяйте по ссылке на источник. Материалы не заменяют консультацию врача, изменения диеты и лечения обсуждайте со специалистом.</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let all=[];
+const foreign=x=>x.lang&&x.lang!=='ru';
+const dt=x=>{const d=x.date||(x.added||'').slice(0,10);return d?new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):''};
+function card(x,i){
+ const f=foreign(x),link=/^https:\/\//.test(x.url)?e(x.url):'#';
+ const u=encodeURIComponent(x.url),t=encodeURIComponent(x.title_ru||x.title_orig||'');
+ return `<article class="card" data-i="${i}" data-ru="${f?0:1}">
+ <div class="meta">${e(x.source)}${dt(x)?', '+e(dt(x)):''}${f?`<span class="lang">${e(String(x.lang).toUpperCase())}</span>`:''}</div>
+ <h2><a href="${link}" target="_blank" rel="noopener">${e(f?x.title_orig:x.title_ru)}</a></h2>
+ <p>${e(f?x.summary_orig:x.summary_ru)}</p>
+ <div class="row">${f?'<button class="main" data-a="tr">Перевести на русский</button>':''}<a class="b" href="${link}" target="_blank" rel="noopener">Открыть источник</a></div>
+ <div class="row share"><span>Поделиться:</span>
+ <a class="b" target="_blank" rel="noopener" href="https://t.me/share/url?url=${u}&text=${t}">Telegram</a>
+ <a class="b" target="_blank" rel="noopener" href="https://wa.me/?text=${t}%20${u}">WhatsApp</a>
+ <a class="b" target="_blank" rel="noopener" href="https://vk.com/share.php?url=${u}&title=${t}">ВКонтакте</a>
+ <button data-a="cp">Копировать ссылку</button>
+ ${navigator.share?'<button data-a="sh">Ещё…</button>':''}</div></article>`;
+}
+function render(){
+ const q=$('#q').value.trim().toLowerCase();
+ const list=all.map((x,i)=>[x,i]).filter(([x])=>!q||[x.title_ru,x.summary_ru,x.title_orig,x.topic,x.source].join(' ').toLowerCase().includes(q));
+ $('#feed').innerHTML=list.length?list.map(([x,i])=>card(x,i)).join(''):'<p class="empty">Ничего не найдено. Попробуйте другое слово.</p>';
+ $('#info').textContent=all.length?`Материалов: ${list.length}`:'';
+}
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button[data-a]');if(!b)return;
+ const c=b.closest('.card'),x=all[c.dataset.i],a=b.dataset.a;
+ if(a==='tr'){const ru=c.dataset.ru==='1';c.dataset.ru=ru?0:1;
+  c.querySelector('h2 a').textContent=ru?x.title_orig:x.title_ru;
+  c.querySelector('p').textContent=ru?x.summary_orig:x.summary_ru;
+  b.textContent=ru?'Перевести на русский':'Показать оригинал';}
+ if(a==='cp'){try{await navigator.clipboard.writeText(x.url);b.textContent='Скопировано ✓'}catch(_){prompt('Скопируйте ссылку:',x.url)}setTimeout(()=>b.textContent='Копировать ссылку',2000)}
+ if(a==='sh'){try{await navigator.share({title:x.title_ru,url:x.url})}catch(_){}}
+});
+$('#q').addEventListener('input',render);
+fetch('data/news.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{all=d;render()}).catch(()=>{$('#feed').innerHTML='<p class="empty">Не удалось загрузить новости. Обновите страницу.</p>'});
+render();
+$('#feed').innerHTML='<p class="empty">Загружаю новости…</p>';
+</script>
+</body>
+</html>
