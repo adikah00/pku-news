@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ФКУ: новости о лечении</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#b83a5e"><link rel="alternate" type="application/rss+xml" href="data/feed.xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Свежие новости, исследования и открытия о лечении фенилкетонурии (ФКУ) из русских и зарубежных источников.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,6 +35,21 @@ button.main{background:var(--cherry);border-color:var(--cherry);color:var(--cher
 .empty{text-align:center;color:var(--muted);padding:34px 8px}
 .card p:empty{display:none}
 footer{margin-top:28px;font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+nav button.on,button.main{background:var(--cherry);border-color:var(--cherry);color:var(--cherry-ink)}
+#chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.badge{background:var(--soft);padding:1px 10px;border-radius:8px;color:var(--ink)}
+body.big{font-size:20px}
+section.v{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:6px 20px 16px;margin:14px 0}
+section.v h2{margin-top:16px}
+.warn{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px}
+dt{font-weight:700;color:var(--cherry);margin-top:10px}dd{margin:0}
+.f{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.f input,.f select{width:auto;margin:0;padding:8px 12px;flex:1 1 120px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--spruce)}
+svg text{fill:var(--muted);font-size:11px}.ln{stroke:var(--cherry);fill:none;stroke-width:2.5}.pt{fill:var(--cherry)}.band{fill:var(--spruce);opacity:.2}
+ul.ck{list-style:none;padding:0}ul.ck li{margin:10px 0}ul.ck input{width:auto;margin:0 8px 0 0}
+@media print{nav,#q,#chips,footer,#prn{display:none}}
 </style>
 </head>
 <body>
@@ -42,10 +58,33 @@ footer{margin-top:28px;font-size:13px;color:var(--muted)}
 <h1>Что нового в лечении ФКУ</h1>
 <p>Исследования, препараты и открытия из русских и зарубежных источников. Обновляется три раза в день.</p>
 </header>
+<nav><button data-t="news">Новости</button><button data-t="saved">Сохранённое</button><button data-t="gloss">Словарь</button><button data-t="phe">Мой Phe</button><button data-t="doc">Врачу</button></nav>
 <input id="q" type="search" placeholder="Искать: диета, сапроптерин, генная терапия…" aria-label="Поиск">
-<p class="info" id="info"></p>
+<div id="chips"></div><p class="info" id="info"></p>
 <main id="feed"></main>
-<footer>Материалы собираются автоматически, а переводы делает машинный переводчик и могут содержать неточности: проверяйте по ссылке на источник. Материалы не заменяют консультацию врача, изменения диеты и лечения обсуждайте со специалистом.</footer>
+<section class="v" id="v-gloss" hidden><h2>Простыми словами</h2><dl>
+<dt>ФКУ (фенилкетонурия)</dt><dd>Наследственное нарушение обмена: организм плохо перерабатывает аминокислоту фенилаланин. Без лечения она накапливается и вредит нервной системе. Основа лечения — диета под наблюдением врача.</dd>
+<dt>Фенилаланин (Phe)</dt><dd>Аминокислота, которая есть во всех белковых продуктах.</dd>
+<dt>PAH</dt><dd>Фермент, который превращает Phe в тирозин. При ФКУ он работает слабо или не работает.</dd>
+<dt>BH4</dt><dd>Вещество, помогающее ферменту PAH. Некоторым пациентам его приём помогает снизить уровень Phe.</dd>
+<dt>Сапроптерин</dt><dd>Лекарственная форма BH4. Подходит не всем, пробу на чувствительность проводит врач.</dd>
+<dt>Пегвалиаза</dt><dd>Препарат на основе фермента, расщепляющего Phe в крови. Применяется у взрослых, вводится инъекциями. Доступность зависит от страны.</dd>
+<dt>Генная терапия</dt><dd>Попытка доставить в клетки печени рабочую копию гена PAH. Пока это в основном исследования.</dd>
+<dt>Неонатальный скрининг</dt><dd>Анализ капли крови новорождённого, по которому ФКУ выявляют в первые дни жизни.</dd>
+<dt>Клиническое испытание</dt><dd>Исследование нового лечения с участием добровольцев. Идёт по фазам: от проверки безопасности до сравнения с обычной терапией.</dd>
+</dl></section>
+<section class="v" id="v-phe" hidden>
+<p class="warn">Это личный дневник, а не рекомендации. Целевые значения и нормы определяет только лечащий врач. Данные хранятся лишь в этом браузере и никуда не отправляются.</p>
+<h2>Анализы Phe в крови</h2>
+<div class="f"><select id="pu" aria-label="Единицы"><option>мкмоль/л</option><option>мг/дл</option></select><input id="pmin" type="number" step="any" placeholder="Цель от"><input id="pmax" type="number" step="any" placeholder="Цель до"></div>
+<div class="f"><input id="pd" type="date"><input id="pv" type="number" step="any" placeholder="Результат"><button class="main" id="padd">Добавить</button></div>
+<div id="chart"></div><div id="plist"></div>
+<h2>Дневник за сегодня</h2>
+<div class="f"><input id="dn" type="number" placeholder="Суточная норма Phe по назначению врача, мг"></div>
+<div class="f"><input id="dname" placeholder="Что съели"><input id="dmg" type="number" placeholder="Phe, мг"><button class="main" id="dadd">Добавить</button></div>
+<div class="bar"><i id="dbar"></i></div><p id="dsum"></p><div id="dlist"></div></section>
+<section class="v" id="v-doc" hidden><h2>Вопросы врачу</h2><ul class="ck" id="ck"></ul><button id="prn">Распечатать</button></section>
+<footer>Материалы собираются автоматически, а переводы делает машинный переводчик и могут содержать неточности: проверяйте по ссылке на источник. Материалы не заменяют консультацию врача, изменения диеты и лечения обсуждайте со специалистом.<br><a href="data/feed.xml">RSS-лента</a> · <button class="ghost" id="fs">Крупный шрифт</button></footer>
 </div>
 <script>
 const $=s=>document.querySelector(s);
@@ -57,10 +96,10 @@ function card(x,i){
  const f=foreign(x),link=/^https:\/\//.test(x.url)?e(x.url):'#';
  const u=encodeURIComponent(x.url),t=encodeURIComponent(x.title_ru||x.title_orig||'');
  return `<article class="card" data-i="${i}" data-ru="${f?0:1}">
- <div class="meta">${e(x.source)}${dt(x)?', '+e(dt(x)):''}${f?`<span class="lang">${e(String(x.lang).toUpperCase())}</span>`:''}</div>
+ <div class="meta"><span class="badge">${kind(x)}${x.topic?" · "+e(x.topic):""}</span> ${e(x.source)}${dt(x)?', '+e(dt(x)):''}${f?`<span class="lang">${e(String(x.lang).toUpperCase())}</span>`:''}</div>
  <h2><a href="${link}" target="_blank" rel="noopener">${e(f?x.title_orig:x.title_ru)}</a></h2>
  <p>${e(f?x.summary_orig:x.summary_ru)}</p>
- <div class="row">${f?'<button class="main" data-a="tr">Перевести на русский</button>':''}<a class="b" href="${link}" target="_blank" rel="noopener">Открыть источник</a></div>
+ <div class="row">${f?'<button class="main" data-a="tr">Перевести на русский</button>':''}<a class="b" href="${link}" target="_blank" rel="noopener">Открыть источник</a><button data-a="bm">${saved.has(x.url)?'★ Сохранено':'☆ Сохранить'}</button><button data-a="say" aria-label="Озвучить">🔊</button></div>
  <div class="row share"><span>Поделиться:</span>
  <a class="b" target="_blank" rel="noopener" href="https://t.me/share/url?url=${u}&text=${t}">Telegram</a>
  <a class="b" target="_blank" rel="noopener" href="https://wa.me/?text=${t}%20${u}">WhatsApp</a>
@@ -70,8 +109,10 @@ function card(x,i){
 }
 function render(){
  const q=$('#q').value.trim().toLowerCase();
- const list=all.map((x,i)=>[x,i]).filter(([x])=>!q||[x.title_ru,x.summary_ru,x.title_orig,x.topic,x.source].join(' ').toLowerCase().includes(q));
- $('#feed').innerHTML=list.length?list.map(([x,i])=>card(x,i)).join(''):'<p class="empty">Ничего не найдено. Попробуйте другое слово.</p>';
+ const tp=[...new Set(all.map(x=>x.topic).filter(Boolean))];
+ $('#chips').innerHTML=['',...tp].map(t=>`<button class="${topic===t?'main':''}" data-tp="${e(t)}">${t?e(t):'Все темы'}</button>`).join('');
+ const list=all.map((x,i)=>[x,i]).filter(([x])=>(view!=='saved'||saved.has(x.url))&&(!topic||x.topic===topic)&&(!q||[x.title_ru,x.summary_ru,x.title_orig,x.topic,x.source].join(' ').toLowerCase().includes(q)));
+ $('#feed').innerHTML=list.length?list.map(([x,i])=>card(x,i)).join(''):'<p class="empty">'+(view==='saved'?'Пока ничего не сохранено. Нажмите «☆ Сохранить» у новости.':'Ничего не найдено. Попробуйте другое слово.')+'</p>';
  $('#info').textContent=all.length?`Материалов: ${list.length}`:'';
 }
 async function mt(text,lang){
@@ -84,6 +125,8 @@ async function mt(text,lang){
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('button[data-a]');if(!b)return;
  const c=b.closest('.card'),x=all[c.dataset.i],a=b.dataset.a;
+ if(a==='bm'){saved.has(x.url)?saved.delete(x.url):saved.add(x.url);ls.set('pkuSaved',[...saved]);render();return}
+ if(a==='say'){speechSynthesis.cancel();const r=c.dataset.ru==='1';const u=new SpeechSynthesisUtterance((r?x.title_ru:x.title_orig)+'. '+c.querySelector('p').textContent);u.lang=r?'ru-RU':x.lang;speechSynthesis.speak(u);return}
  if(a==='tr'){const ru=c.dataset.ru==='1';
   if(!ru&&!x.title_ru){b.disabled=true;b.textContent='Перевожу…';
    try{const s=await mt(x.summary_orig,x.lang);const t=await mt(x.title_orig,x.lang);x.summary_ru=s;x.title_ru=t}
@@ -96,6 +139,52 @@ document.addEventListener('click',async ev=>{
  if(a==='cp'){try{await navigator.clipboard.writeText(x.url);b.textContent='Скопировано ✓'}catch(_){prompt('Скопируйте ссылку:',x.url)}setTimeout(()=>b.textContent='Копировать ссылку',2000)}
  if(a==='sh'){try{await navigator.share({title:x.title_ru,url:x.url})}catch(_){}}
 });
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+const saved=new Set(ls.get('pkuSaved',[]));let view='news',topic='';
+const kind=x=>/PubMed/.test(x.source)?'Научная статья':/ClinicalTrials/.test(x.source)?'Клиническое испытание':'Новость';
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function setView(t){view=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ const n=t==='news'||t==='saved';['q','chips','info','feed'].forEach(id=>$('#'+id).hidden=!n);
+ ['gloss','phe','doc'].forEach(k=>$('#v-'+k).hidden=t!==k);if(n)render();if(t==='phe'){drawPhe();drawDiary()}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setView(b.dataset.t));
+let P=ls.get('pkuPhe',{u:'мкмоль/л',min:'',max:'',pts:[]}),D=ls.get('pkuDiary',{n:'',day:'',items:[]});
+function drawPhe(){
+ $('#pu').value=P.u;$('#pmin').value=P.min;$('#pmax').value=P.max;$('#pd').value=$('#pd').value||today();
+ const all2=[...P.pts].sort((a,b)=>a.d.localeCompare(b.d)),pts=all2.slice(-12);
+ if(!pts.length){$('#chart').innerHTML='<p class="info">Добавьте первый результат анализа.</p>';$('#plist').innerHTML='';return}
+ const W=600,H=220,m=34,mx=Math.max(...pts.map(p=>p.v),+P.max||0)*1.15||1;
+ const X=i=>m+(pts.length>1?i*(W-m-12)/(pts.length-1):(W-m-12)/2),Y=v=>H-24-v/mx*(H-40);
+ const band=P.min!==''&&P.max!==''?`<rect class="band" x="${m}" width="${W-m-12}" y="${Y(+P.max)}" height="${Math.max(0,Y(+P.min)-Y(+P.max))}"/>`:'';
+ $('#chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="График Phe">${band}<text x="2" y="12">${e(P.u)}</text><text x="2" y="${Y(0)}">0</text><text x="2" y="20">${Math.round(mx)}</text><polyline class="ln" points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}"/>${pts.map((p,i)=>`<circle class="pt" cx="${X(i)}" cy="${Y(p.v)}" r="4"><title>${e(p.d)}: ${p.v}</title></circle><text x="${X(i)-16}" y="${H-6}">${e(p.d.slice(5))}</text>`).join('')}</svg>`;
+ $('#plist').innerHTML=[...all2].reverse().map(p=>`<div class="row">${e(p.d)}: <b>${p.v}</b> ${e(P.u)} <button class="ghost" data-p="${p.id}">✕</button></div>`).join('');
+}
+function drawDiary(){
+ if(D.day!==today())D={n:D.n,day:today(),items:[]};
+ $('#dn').value=D.n;const s=D.items.reduce((a,i)=>a+i.mg,0),n=+D.n||0;
+ $('#dbar').style.width=(n?Math.min(100,s/n*100):0)+'%';
+ $('#dsum').textContent='Съедено: '+s+' мг'+(n?' из '+n+' мг (по вашей норме)':'');
+ $('#dlist').innerHTML=D.items.map((i,k)=>`<div class="row">${e(i.name)}: ${i.mg} мг <button class="ghost" data-di="${k}">✕</button></div>`).join('');
+}
+const savP=()=>{P.u=$('#pu').value;P.min=$('#pmin').value;P.max=$('#pmax').value;ls.set('pkuPhe',P)};
+['pu','pmin','pmax'].forEach(id=>$('#'+id).addEventListener('change',()=>{savP();drawPhe()}));
+$('#padd').onclick=()=>{const d=$('#pd').value,v=parseFloat($('#pv').value);if(!d||isNaN(v))return;savP();P.pts.push({id:Date.now()+Math.random(),d,v});ls.set('pkuPhe',P);$('#pv').value='';drawPhe()};
+$('#dn').addEventListener('change',()=>{D.n=$('#dn').value;ls.set('pkuDiary',D);drawDiary()});
+$('#dadd').onclick=()=>{const mg=parseFloat($('#dmg').value);if(isNaN(mg))return;D.n=$('#dn').value;D.items.push({name:$('#dname').value||'Без названия',mg});ls.set('pkuDiary',D);$('#dname').value=$('#dmg').value='';drawDiary()};
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button[data-p],button[data-di],button[data-tp]');if(!b)return;
+ if(b.dataset.tp!==undefined){topic=b.dataset.tp;render()}
+ else if(b.dataset.p){P.pts=P.pts.filter(p=>String(p.id)!==b.dataset.p);ls.set('pkuPhe',P);drawPhe()}
+ else{D.items.splice(+b.dataset.di,1);ls.set('pkuDiary',D);drawDiary()}
+});
+const Q=['Какой целевой уровень Phe у меня (у ребёнка) и как часто сдавать анализ?','Какая суточная норма белка и Phe, как менять рацион при росте, болезни или поездке?','Можно ли проверить чувствительность к BH4 (сапроптерин)?','Какие смеси и низкобелковые продукты нам доступны и как их получать?','Какие ещё анализы нужны (витамины, железо и др.)?','Есть ли новые методы лечения или клинические испытания, которые нам подходят?','Что важно знать при планировании беременности?','Куда обращаться, если Phe вышел за целевой диапазон?'];
+const C=ls.get('pkuCk',[]);
+$('#ck').innerHTML=Q.map((q,i)=>`<li><label><input type="checkbox" data-c="${i}" ${C.includes(i)?'checked':''}>${e(q)}</label></li>`).join('');
+$('#ck').addEventListener('change',ev=>{const i=+ev.target.dataset.c,k=C.indexOf(i);k<0?C.push(i):C.splice(k,1);ls.set('pkuCk',C)});
+$('#prn').onclick=()=>window.print();
+if(ls.get('pkuBig',false))document.body.classList.add('big');
+$('#fs').onclick=()=>{document.body.classList.toggle('big');ls.set('pkuBig',document.body.classList.contains('big'))};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+setView('news');
 $('#q').addEventListener('input',render);
 fetch('data/news.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{all=d;render()}).catch(()=>{$('#feed').innerHTML='<p class="empty">Не удалось загрузить новости. Обновите страницу.</p>'});
 render();

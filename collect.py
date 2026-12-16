@@ -126,6 +126,17 @@ items = sorted(added + items, key=lambda x: x.get("date") or x["added"][:10], re
 os.makedirs("data", exist_ok=True)
 json.dump(items, open(DATA, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
+from xml.sax.saxutils import escape as xe
+repo = os.environ.get("GITHUB_REPOSITORY", "user/pku-news").split("/")
+def rfc(x):
+    try:
+        d = datetime.datetime.fromisoformat((x.get("date") or x["added"][:10])[:10] + "T00:00:00")
+    except Exception:
+        d = datetime.datetime.utcnow()
+    return d.strftime("%a, %d %b %Y 00:00:00 +0000")
+rows = "".join(f"<item><title>{xe(x['title_ru'] or x['title_orig'])}</title><link>{xe(x['url'])}</link><guid>{xe(x['url'])}</guid><description>{xe((x['summary_ru'] or x['summary_orig']) + ' (Источник: ' + x['source'] + ')')}</description><pubDate>{rfc(x)}</pubDate></item>" for x in items[:30])
+open("data/feed.xml", "w", encoding="utf-8").write(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>ФКУ: новости о лечении</title><link>https://{repo[0]}.github.io/{repo[-1]}/</link><description>Новости о лечении фенилкетонурии</description>{rows}</channel></rss>')
+
 tok, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT")
 if tok and chat:
     for x in added[:5]:
@@ -135,3 +146,15 @@ if tok and chat:
                                    urllib.parse.urlencode({"chat_id": chat, "text": text}).encode(), timeout=20)
         except Exception as ex:
             print("Telegram error:", ex)
+
+nw = datetime.datetime.utcnow()
+if tok and chat and nw.weekday() == 0 and nw.hour < 4:
+    since = (nw - datetime.timedelta(days=7)).date().isoformat()
+    wk = [x for x in items if x["added"][:10] >= since][:7]
+    if wk:
+        text = "Дайджест недели\n\n" + "\n\n".join(f"• {x['title_ru'] or x['title_orig']}\n{x['url']}" for x in wk)
+        try:
+            urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage",
+                                   urllib.parse.urlencode({"chat_id": chat, "text": text}).encode(), timeout=20)
+        except Exception as ex:
+            print("Digest error:", ex)

@@ -1,0 +1,23 @@
+{
+ "name": "ФКУ: новости о лечении",
+ "short_name": "ФКУ",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "background_color": "#fff4d6",
+ "theme_color": "#b83a5e",
+ "lang": "ru",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
