@@ -1,5 +1,17 @@
 [
  {
+  "title_orig": "The Neural Correlates of Affective Inhibitory Control in Individuals With Phenylketonuria.",
+  "summary_orig": "Phenylketonuria (PKU) is a rare genetic condition characterized by a deficiency in phenylalanine hydroxylase, an enzyme essential for the metabolism of phenylalanine (Phe) into tyrosine, causing Phe to accumulate in the blood and brain.",
+  "title_ru": "",
+  "summary_ru": "",
+  "lang": "en",
+  "source": "PubMed, Journal of inherited metabolic disease",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43194653/",
+  "date": "",
+  "topic": "Исследования",
+  "added": "2027-01-01T08:44:24"
+ },
+ {
   "title_orig": "Overlapping Phenylketonuria and Caroli Syndrome: A Diagnostic Challenge in Liver-Related Neurological Disease",
   "summary_orig": "",
   "title_ru": "",
@@ -766,5 +778,17 @@
   "date": "2026-09-28",
   "topic": "Препараты",
   "added": "2026-12-18T15:34:02"
+ },
+ {
+  "title_orig": "DNAJC12 Deficiency Presenting as Mild Hyperphenylalaninemia: A Case Report.",
+  "summary_orig": "DNAJC12 deficiency is a rare, treatable cause of hyperphenylalaninemia (HPA) that may be missed by standard newborn screening (NBS) because of mild biochemical abnormalities. We report a child with delayed diagnosis of DNAJC12 deficiency despite abnormal NBS results.",
+  "title_ru": "",
+  "summary_ru": "",
+  "lang": "en",
+  "source": "PubMed, AACE endocrinology and diabetes",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43260880/",
+  "date": "2026-08-27",
+  "topic": "Препараты",
+  "added": "2027-01-01T08:44:24"
  }
 ]
